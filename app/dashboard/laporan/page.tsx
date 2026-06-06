@@ -270,14 +270,14 @@ export default function LaporanPage() {
                 domain={[0, chartData.yAxisMax || 'auto']}
               />
               <Tooltip 
-                formatter={(val: number) => formatRupiah(val)}
-                contentStyle={{ 
-                  backgroundColor: darkMode ? '#1f2937' : '#fff',
-                  border: `1px solid ${darkMode ? '#374151' : '#e5e7eb'}`,
-                  borderRadius: '8px',
-                  color: darkMode ? '#fff' : '#000'
-                }} 
-              />
+  formatter={(val: any) => formatRupiah(val as number)}
+  contentStyle={{ 
+    backgroundColor: darkMode ? '#1f2937' : '#fff',
+    border: `1px solid ${darkMode ? '#374151' : '#e5e7eb'}`,
+    borderRadius: '8px',
+    color: darkMode ? '#fff' : '#000'
+  }} 
+/>
               <Bar dataKey="income" fill="#10b981" radius={[4, 4, 0, 0]} />
               <Bar dataKey="expense" fill="#ef4444" radius={[4, 4, 0, 0]} />
             </BarChart>
