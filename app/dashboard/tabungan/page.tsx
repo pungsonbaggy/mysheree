@@ -217,7 +217,7 @@ export default function TabunganPage() {
           onClick={() => setShowAddModal(true)} 
           className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold shadow-lg flex items-center justify-center gap-2 transition-all"
         >
-          <Plus size={20} /> Buat Target
+          <Plus size={20} /> Buat Target & Wishlist
         </button>
       </div>
 

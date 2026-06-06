@@ -271,7 +271,7 @@ export default function TransaksiPage() {
               onClick={() => setShowModal(true)}
               className="bg-blue-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg hover:scale-105 transition-all flex items-center gap-2"
             >
-              <Plus size={20} /> Tambah
+              <Plus size={20} /> Tambah Transaksi
             </button>
           </div>
         </div>
@@ -294,7 +294,7 @@ export default function TransaksiPage() {
                     : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
-              {type === 'all' ? '🔥 Semua' : type === 'income' ? '💰 Masuk' : '💸 Keluar'}
+              {type === 'all' ? 'Semua' : type === 'income' ? 'Uang Masuk' : 'Uang Keluar'}
             </button>
           ))}
         </div>
@@ -475,7 +475,7 @@ export default function TransaksiPage() {
               disabled={safeCurrentPage === 1}
               className="flex items-center gap-1 px-4 py-2 bg-blue-500 text-white rounded-xl disabled:bg-gray-300 disabled:cursor-not-allowed font-medium text-sm"
             >
-              <ChevronLeft size={16} /> Prev
+              <ChevronLeft size={16} /> Sebelumnya
             </button>
             
             <span className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-gray-700'}`}>
@@ -487,7 +487,7 @@ export default function TransaksiPage() {
               disabled={safeCurrentPage === totalPages}
               className="flex items-center gap-1 px-4 py-2 bg-blue-500 text-white rounded-xl disabled:bg-gray-300 disabled:cursor-not-allowed font-medium text-sm"
             >
-              Next <ChevronRight size={16} />
+              Selanjutnya <ChevronRight size={16} />
             </button>
           </div>
         )}
@@ -525,12 +525,12 @@ export default function TransaksiPage() {
                         : darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600'
                     }`}
                   >
-                    💰 Pemasukan
+                    Pemasukan
                   </button>
                 </div>
 
                 <div>
-                  <label className={`block text-sm font-semibold mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Jumlah</label>
+                  <label className={`block text-sm font-semibold mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Jumlah Nominal</label>
                   <input 
                     type="text" 
                     required 

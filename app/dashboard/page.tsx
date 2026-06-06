@@ -32,12 +32,13 @@ export default function DashboardPage() {
   };
 
   const getGreeting = () => {
-    const hour = getWIBTime().getHours();
-    if (hour < 11) return 'Pagi';
-    if (hour < 15) return 'Siang';
-    if (hour < 18) return 'Sore';
-    return 'Malam';
-  };
+  const hour = getWIBTime().getHours();
+  
+  if (hour >= 4 && hour < 11) return 'Pagi';      // 04:00 - 10:59
+  if (hour >= 11 && hour < 15) return 'Siang';     // 11:00 - 14:59
+  if (hour >= 15 && hour < 18) return 'Sore';      // 15:00 - 17:59
+  return 'Malam';                                  // 18:00 - 03:59
+};
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -256,11 +257,11 @@ if (score >= 80) {
                 </p>
               </div>
               <h1 className="text-3xl md:text-4xl font-bold mb-2">
-                Hey {firstName}! Selamat {getGreeting()} <span className="inline-block animate-bounce"></span>
+                Hai {firstName}, Selamat {getGreeting()} ! <span className="inline-block animate-bounce"></span>
               </h1>
               <p className="text-purple-100 text-sm md:text-base flex items-center gap-2">
                 <Sparkles size={16} />
-                Let's manage your money like a pro 💸
+                Ayo kelola uangmu bersama sheree dan capai tujuan finansialmu! 🤩
               </p>
             </div>
             
@@ -277,7 +278,7 @@ if (score >= 80) {
                 className="bg-white text-purple-600 px-6 py-3 rounded-2xl font-bold shadow-lg hover:shadow-2xl hover:scale-105 transition-all flex items-center justify-center gap-2"
               >
                 <PlusCircle size={20} />
-                <span>Add Transaction</span>
+                <span>Tambah Transaksi</span>
               </button>
             </div>
           </div>
@@ -286,7 +287,7 @@ if (score >= 80) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className={`md:col-span-1 p-6 rounded-3xl shadow-lg border-2 transition-all hover:shadow-xl ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              <Heart className="text-red-500" size={20} /> Health Score
+              <Heart className="text-red-500" size={20} /> Kesehatan Finansialmu
             </h3>
             <div className="relative flex items-center justify-center">
               <svg className="w-32 h-32 transform -rotate-90">
@@ -306,13 +307,13 @@ if (score >= 80) {
               </div>
             </div>
             <p className={`text-center text-sm font-semibold mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              {healthScore >= 80 ? 'Excellent! 🌟' : healthScore >= 60 ? 'Good Job! 👍' : healthScore >= 40 ? 'Need Improvement ⚠️' : 'Critical! 🚨'}
+              {healthScore >= 80 ? 'Wah, Keren! 🌟' : healthScore >= 60 ? 'Cukup Bagus! 👍' : healthScore >= 40 ? 'Perlu Penyempurnaan ⚠️' : 'Perlu Perhatian! 🚨'}
             </p>
           </div>
 
           <div className={`md:col-span-2 p-6 rounded-3xl shadow-lg border-2 transition-all hover:shadow-xl ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              <Lightbulb className="text-yellow-500" size={20} /> Personalized Tips
+              <Lightbulb className="text-yellow-500" size={20} /> Finansial Tips Dariku!
             </h3>
             <div className="space-y-3">
               {personalizedTips.map((tip, i) => (
@@ -357,7 +358,7 @@ if (score >= 80) {
                 </div>
                 <ArrowUpRight size={20} className="opacity-75 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </div>
-              <p className="text-white/80 text-xs font-semibold mb-1">Income</p>
+              <p className="text-white/80 text-xs font-semibold mb-1">Pemasukan</p>
               <p className="text-2xl font-bold">{formatRupiah(summary.income)}</p>
             </div>
           </div>
@@ -371,7 +372,7 @@ if (score >= 80) {
                 </div>
                 <ArrowDownRight size={20} className="opacity-75 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform" />
               </div>
-              <p className="text-white/80 text-xs font-semibold mb-1">Expense</p>
+              <p className="text-white/80 text-xs font-semibold mb-1">Pengeluaran</p>
               <p className="text-2xl font-bold">{formatRupiah(summary.expense)}</p>
             </div>
           </div>
@@ -385,7 +386,7 @@ if (score >= 80) {
                 </div>
                 <Calendar size={20} className="opacity-75 group-hover:rotate-12 transition-transform" />
               </div>
-              <p className="text-white/80 text-xs font-semibold mb-1">Balance</p>
+              <p className="text-white/80 text-xs font-semibold mb-1">Saldo</p>
               <p className="text-2xl font-bold">{formatRupiah(summary.balance)}</p>
             </div>
           </div>
@@ -473,7 +474,7 @@ if (score >= 80) {
           <div className={`rounded-2xl shadow-md p-4 border-2 transition-all hover:scale-105 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <div className="p-2 bg-blue-100 rounded-lg"><FileText size={16} className="text-blue-600" /></div>
-              <span className={`text-xs font-bold ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Transaksi</span>
+              <span className={`text-xs font-bold ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Total Transaksi</span>
             </div>
             <p className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>{stats.totalTransactions}</p>
           </div>
@@ -481,7 +482,7 @@ if (score >= 80) {
           <div className={`rounded-2xl shadow-md p-4 border-2 transition-all hover:scale-105 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <div className="p-2 bg-red-100 rounded-lg"><Zap size={16} className="text-red-600" /></div>
-              <span className={`text-xs font-bold ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Terbesar</span>
+              <span className={`text-xs font-bold ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Pengeluaran Terbesar</span>
             </div>
             <p className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-gray-900'} truncate`}>{stats.biggestExpense.category}</p>
             <p className="text-xs text-red-500">{formatRupiah(stats.biggestExpense.amount)}</p>
@@ -495,7 +496,7 @@ if (score >= 80) {
             <p className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>{stats.savingsRate}%</p>
             <p className="text-xs text-green-500 flex items-center gap-1">
               <Award size={10} />
-              {stats.savingsRate >= 20 ? 'Excellent! 🎉' : stats.savingsRate >= 10 ? 'Good job! 👍' : 'Keep going! 💪'}
+              {stats.savingsRate >= 20 ? 'Bagus! 🎉' : stats.savingsRate >= 10 ? 'Keren! 👍' : 'Perbaiki dan Semangat Yaa! 💪'}
             </p>
           </div>
         </div>
@@ -526,7 +527,7 @@ if (score >= 80) {
                     <div className="text-2xl">{getCategoryEmoji(trx.category)}</div>
                     <div>
                       <p className={`font-bold text-sm ${darkMode ? 'text-white' : 'text-gray-900'}`}>{trx.category}</p>
-                      <p className="text-xs text-gray-500">{trx.notes || 'No notes'}</p>
+                      <p className="text-xs text-gray-500">{trx.notes || 'Tidak ada catatan'}</p>
                     </div>
                   </div>
                   <div className="text-right">

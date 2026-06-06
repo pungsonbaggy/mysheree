@@ -194,7 +194,7 @@ export default function LaporanPage() {
       `${formatRupiah(currSummary.income)}\n\n` +
       `💸 *PENGELUARAN*\n` +
       `${formatRupiah(currSummary.expense)}\n\n` +
-      `💵 *SALDO BERSIH*\n` +
+      `💵 *Saldo Saat Ini*\n` +
       `${formatRupiah(currSummary.balance)}\n\n` +
       `📈 *Statistik:*\n` +
       `• Total Transaksi: ${transactions.length}\n` +
@@ -234,7 +234,7 @@ export default function LaporanPage() {
             {comparisonMode ? '✓ Mode Perbandingan' : 'Bandingkan Bulan Lalu'}
           </button>
           <button onClick={shareToWhatsApp} className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-xl font-medium hover:bg-green-600 transition-all">
-            <Share2 size={18} /> Share WA
+            <Share2 size={18} /> Share WhatsApp
           </button>
           <button onClick={exportToPDF} className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600 transition-all">
             <FileText size={18} /> PDF
@@ -253,7 +253,7 @@ export default function LaporanPage() {
             {comparisonMode && <p className="text-xs text-white/80 mt-1">Bulan lalu: {formatRupiah(prevSummary.expense)}</p>}
           </div>
           <div className="bg-gradient-to-r from-blue-400 to-purple-500 p-5 rounded-2xl text-white shadow-lg">
-            <div className="flex items-center gap-2 mb-2"><Wallet size={20} /> Selisih</div>
+            <div className="flex items-center gap-2 mb-2"><Wallet size={20} /> Saldo Saat Ini</div>
             <p className="text-2xl font-bold">{formatRupiah(currSummary.balance)}</p>
           </div>
         </div>

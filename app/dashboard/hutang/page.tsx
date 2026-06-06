@@ -2,38 +2,72 @@
 
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Plus, X, Check, AlertCircle, Clock, CheckCircle2, User, Moon, Sun, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Plus, X, Check, AlertCircle, Clock, CheckCircle2, User, Moon, Sun, Trash2, CalendarDays } from 'lucide-react';
 
 export default function HutangPage() {
   const supabase = createClient();
+  const router = useRouter();
+  
   const [debts, setDebts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
-  const [formData, setFormData] = useState({ type: 'utang', person_name: '', amount: '', deadline: '', notes: '' });
+  const [currentUser, setCurrentUser] = useState<any>(null); // State untuk user
+  
+  const [formData, setFormData] = useState({
+    type: 'utang',
+    person_name: '',
+    amount: '',
+    borrowed_date: new Date().toISOString().split('T')[0],
+    deadline: '',
+    notes: ''
+  });
 
-  useEffect(() => { fetchDebts(); }, []);
+  // Cek auth & fetch data di awal
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (!session?.user) {
+          router.push('/');
+          return;
+        }
+        
+        setCurrentUser(session.user);
+        await fetchDebts();
+      } catch (err) {
+        console.error('Init error:', err);
+        router.push('/');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    init();
+  }, []);
 
   const fetchDebts = async () => {
     try {
-      const { data, error } = await supabase.from('debts').select('*').order('deadline', { ascending: true });
-      if (error) {
-        console.error('Error fetching debts:', error);
-        return;
-      }
+      const { data, error } = await supabase
+        .from('debts')
+        .select('*')
+        .order('deadline', { ascending: true, nullsFirst: false });
+      
+      if (error) throw error;
       setDebts(data || []);
     } catch (err) {
-      console.error('Error:', err);
-    } finally {
-      setLoading(false);
+      console.error('Error fetching debts:', err);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      alert('User tidak ditemukan. Silakan login ulang.');
+    
+    // Gunakan currentUser dari state yang sudah siap
+    if (!currentUser) {
+      alert('Sesi login belum siap. Coba refresh halaman.');
       return;
     }
 
@@ -43,43 +77,49 @@ export default function HutangPage() {
       return;
     }
 
+    if (!formData.person_name.trim()) {
+      alert('Nama orang wajib diisi!');
+      return;
+    }
+
     try {
       const { error } = await supabase.from('debts').insert({
-        user_id: user.id,
+        user_id: currentUser.id, // Langsung pakai ID dari state
         type: formData.type,
-        person_name: formData.person_name,
+        person_name: formData.person_name.trim(),
         amount,
+        borrowed_date: formData.borrowed_date || null,
         deadline: formData.deadline || null,
-        notes: formData.notes
+        notes: formData.notes?.trim() || null
       });
 
-      if (error) {
-        console.error('Error saving debt:', error);
-        alert('Gagal menyimpan: ' + error.message);
-        return;
-      }
+      if (error) throw error;
 
       setShowModal(false);
-      setFormData({ type: 'utang', person_name: '', amount: '', deadline: '', notes: '' });
+      setFormData({
+        type: 'utang',
+        person_name: '',
+        amount: '',
+        borrowed_date: new Date().toISOString().split('T')[0],
+        deadline: '',
+        notes: ''
+      });
       await fetchDebts();
       alert('Berhasil dicatat!');
-    } catch (err) {
-      console.error('Error:', err);
-      alert('Terjadi kesalahan');
+    } catch (err: any) {
+      console.error('Error saving debt:', err);
+      alert('Gagal menyimpan: ' + (err.message || 'Terjadi kesalahan'));
     }
   };
 
   const markAsPaid = async (id: string) => {
     try {
       const { error } = await supabase.from('debts').update({ status: 'paid' }).eq('id', id);
-      if (error) {
-        console.error('Error updating debt:', error);
-        alert('Gagal update status');
-        return;
-      }
+      if (error) throw error;
       await fetchDebts();
     } catch (err) {
-      console.error('Error:', err);
+      console.error('Error updating debt:', err);
+      alert('Gagal update status');
     }
   };
 
@@ -88,15 +128,12 @@ export default function HutangPage() {
     
     try {
       const { error } = await supabase.from('debts').delete().eq('id', id);
-      if (error) {
-        console.error('Error deleting debt:', error);
-        alert('Gagal menghapus');
-        return;
-      }
+      if (error) throw error;
       await fetchDebts();
       alert('Berhasil dihapus!');
     } catch (err) {
-      console.error('Error:', err);
+      console.error('Error deleting debt:', err);
+      alert('Gagal menghapus');
     }
   };
 
@@ -115,7 +152,7 @@ export default function HutangPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className={`flex h-screen items-center justify-center ${darkMode ? 'bg-gray-900' : 'bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50'}`}>
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600"></div>
       </div>
     );
@@ -124,6 +161,7 @@ export default function HutangPage() {
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-900' : 'bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50'}`}>
       <div className="p-4 md:p-8 max-w-6xl mx-auto">
+        {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <div>
             <h1 className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>Hutang & Piutang 💸</h1>
@@ -139,6 +177,7 @@ export default function HutangPage() {
           </div>
         </div>
 
+        {/* Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {debts.map((debt) => (
             <div key={debt.id} className={`p-5 rounded-2xl shadow-md border-2 transition-all ${
@@ -159,20 +198,29 @@ export default function HutangPage() {
                 {getStatusBadge(debt)}
               </div>
               
-              <p className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>{formatRupiah(debt.amount)}</p>
+              <p className={`text-2xl font-bold mb-3 ${darkMode ? 'text-white' : 'text-gray-900'}`}>{formatRupiah(debt.amount)}</p>
               
-              {debt.deadline && (
-                <p className="text-xs text-gray-500 mb-4 flex items-center gap-1">
-                  <Clock size={12} /> Deadline: {new Date(debt.deadline).toLocaleDateString('id-ID')}
-                </p>
-              )}
+              {/* Dates Info */}
+              <div className="space-y-1 mb-4">
+                {debt.borrowed_date && (
+                  <p className={`text-xs flex items-center gap-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <CalendarDays size={12} /> Dipinjam: {new Date(debt.borrowed_date).toLocaleDateString('id-ID')}
+                  </p>
+                )}
+                {debt.deadline && (
+                  <p className={`text-xs flex items-center gap-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <Clock size={12} /> Deadline: {new Date(debt.deadline).toLocaleDateString('id-ID')}
+                  </p>
+                )}
+              </div>
               
               {debt.notes && <p className={`text-sm p-2 rounded-lg mb-4 ${darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-50 text-gray-600'}`}>{debt.notes}</p>}
 
+              {/* Action Buttons */}
               <div className="flex gap-2">
                 {debt.status !== 'paid' && (
                   <button onClick={() => markAsPaid(debt.id)} className="flex-1 py-2 bg-green-500 text-white rounded-xl font-bold hover:bg-green-600 transition-all flex items-center justify-center gap-2">
-                    <Check size={16} /> Lunas
+                    <Check size={16} /> Klik Jika Lunas
                   </button>
                 )}
                 <button onClick={() => deleteDebt(debt.id)} className="py-2 px-3 bg-red-500 text-white rounded-xl font-bold hover:bg-red-600 transition-all">
@@ -183,6 +231,15 @@ export default function HutangPage() {
           ))}
         </div>
 
+        {/* Empty State */}
+        {debts.length === 0 && !loading && (
+          <div className={`text-center py-16 rounded-2xl border-2 border-dashed ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-300'}`}>
+            <p className={`text-lg mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>Belum ada catatan hutang/piutang</p>
+            <p className={`text-sm ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Klik "Catat Baru" untuk mulai mencatat</p>
+          </div>
+        )}
+
+        {/* Modal Form */}
         {showModal && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
             <div className={`rounded-2xl w-full max-w-md p-6 ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
@@ -191,14 +248,34 @@ export default function HutangPage() {
                 <button onClick={() => setShowModal(false)} className={darkMode ? 'text-gray-300' : 'text-gray-700'}><X size={24} /></button>
               </div>
               <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Type Selection */}
                 <div className="grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => setFormData({...formData, type: 'utang'})} className={`p-3 rounded-xl font-bold transition-all ${formData.type === 'utang' ? 'bg-red-500 text-white' : (darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100')}`}>Hutang</button>
-                  <button type="button" onClick={() => setFormData({...formData, type: 'piutang'})} className={`p-3 rounded-xl font-bold transition-all ${formData.type === 'piutang' ? 'bg-green-500 text-white' : (darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100')}`}>Piutang</button>
+                  <button type="button" onClick={() => setFormData({...formData, type: 'utang'})} className={`p-3 rounded-xl font-bold transition-all ${formData.type === 'utang' ? 'bg-red-500 text-white' : (darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100')}`}>Hutang (Saya minjem)</button>
+                  <button type="button" onClick={() => setFormData({...formData, type: 'piutang'})} className={`p-3 rounded-xl font-bold transition-all ${formData.type === 'piutang' ? 'bg-green-500 text-white' : (darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100')}`}>Piutang (Orang minjem)</button>
                 </div>
+                
+                {/* Person Name */}
                 <input required placeholder="Nama Orang" value={formData.person_name} onChange={e => setFormData({...formData, person_name: e.target.value})} className={`w-full px-4 py-3 border-2 rounded-xl outline-none ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`} />
+                
+                {/* Amount */}
                 <input required type="text" placeholder="Rp 0" value={formData.amount} onChange={e => handleAmountChange(e.target.value)} className={`w-full px-4 py-3 border-2 rounded-xl outline-none ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`} />
-                <input type="date" value={formData.deadline} onChange={e => setFormData({...formData, deadline: e.target.value})} className={`w-full px-4 py-3 border-2 rounded-xl outline-none ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`} />
-                <textarea placeholder="Catatan" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} className={`w-full px-4 py-3 border-2 rounded-xl outline-none ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`} />
+                
+                {/* Borrowed Date */}
+                <div>
+                  <label className={`block text-xs font-semibold mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>Tanggal Meminjam</label>
+                  <input type="date" value={formData.borrowed_date} onChange={e => setFormData({...formData, borrowed_date: e.target.value})} className={`w-full px-4 py-3 border-2 rounded-xl outline-none ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`} />
+                </div>
+                
+                {/* Deadline */}
+                <div>
+                  <label className={`block text-xs font-semibold mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>Deadline Pembayaran (Opsional)</label>
+                  <input type="date" value={formData.deadline} onChange={e => setFormData({...formData, deadline: e.target.value})} className={`w-full px-4 py-3 border-2 rounded-xl outline-none ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`} />
+                </div>
+                
+                {/* Notes */}
+                <textarea placeholder="Catatan (opsional)" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} className={`w-full px-4 py-3 border-2 rounded-xl outline-none ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`} rows={3} />
+                
+                {/* Submit Button */}
                 <button type="submit" className="w-full bg-blue-500 text-white py-3 rounded-xl font-bold hover:bg-blue-600 transition-all">Simpan</button>
               </form>
             </div>
