@@ -50,10 +50,18 @@ export default function LoginPage() {
   }, [router, supabase]);
 
   const handleLogin = async () => {
-    setLoading(true);
+  setLoading(true);
+  
+  try {
+    const origin = typeof window !== 'undefined' && window.location.origin 
+      ? window.location.origin 
+      : 'https://mysheree.vercel.app';
+    
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { 
+        redirectTo: `${origin}/auth/callback`,
+      },
     });
     
     if (error) {
@@ -61,8 +69,12 @@ export default function LoginPage() {
       setLoading(false);
       alert('Gagal login: ' + error.message);
     }
-  };
-
+  } catch (err) {
+    console.error('Login exception:', err);
+    setLoading(false);
+    alert('Terjadi kesalahan saat login');
+  }
+};
   const handleSaveNickname = async () => {
     if (!nickname.trim()) {
       alert('Nickname wajib diisi!');

@@ -187,20 +187,20 @@ export default function LaporanPage() {
 
   const shareToWhatsApp = () => {
     const monthYear = format(selectedDate, 'MMMM yyyy', { locale: id });
-    const text = `📊 *LAPORAN KEUANGAN mysheree*\n` +
+    const text = `*LAPORAN KEUANGAN mysheree*\n` +
       `Periode: ${monthYear}\n` +
       `━━━━━━━━━━━━━━━━━━━━\n\n` +
-      `💰 *PEMASUKAN*\n` +
+      `*PEMASUKAN*\n` +
       `${formatRupiah(currSummary.income)}\n\n` +
-      `💸 *PENGELUARAN*\n` +
+      `*PENGELUARAN*\n` +
       `${formatRupiah(currSummary.expense)}\n\n` +
-      `💵 *Saldo Saat Ini*\n` +
+      `*Saldo Saat Ini*\n` +
       `${formatRupiah(currSummary.balance)}\n\n` +
-      `📈 *Statistik:*\n` +
+      `*Statistik:*\n` +
       `• Total Transaksi: ${transactions.length}\n` +
       `• Rasio Hemat: ${currSummary.income > 0 ? Math.round(((currSummary.income - currSummary.expense) / currSummary.income) * 100) : 0}%\n\n` +
       `━━━━━━━━━━━━━━━━━━━━\n` +
-      `Dibuat dengan mysheree - Kelola Keuangan dengan Bijak 💜\n` +
+      `Dibuat dengan mysheree - Kelola Keuangan dengan Bijak \n` +
       `Laporan ini dibuat dengan jujur dan bertanggung jawab.`;
     
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
